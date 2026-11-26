@@ -40,7 +40,6 @@ const WPAWN = new Image()
 WPAWN.src = 'white/Wpawn.png'
 
 
-
 let PIECES = [
     ['R', 'H', 'B', 'Q', 'K', 'B', 'H', 'R'],
     ['P', 'P', 'P', 'P', 'P', 'P', 'P', 'P'],
@@ -67,7 +66,7 @@ const IMAGES_PIECES = {
     P:BPAWN,
     p:WPAWN
 
- }
+}
 
  class Piece  {
 
@@ -81,7 +80,17 @@ const IMAGES_PIECES = {
     }
  }
 
+let TILE_SIZE = 0
+
+let SELECTED_PIECE = {
+    is : false,
+    x : -1,
+    y : -1,
+    piece : null
+}
+
 function atualizarTabuleiro() {
+    console.log(SELECTED_PIECE.x + ":" + SELECTED_PIECE.y)
     const HEIGHT = canvas.clientHeight
     const WIDTH = canvas.clientWidth
 
@@ -89,7 +98,7 @@ function atualizarTabuleiro() {
     canvas.height = HEIGHT
 
     const TILE = 8
-    const TILE_SIZE = ( (HEIGHT+WIDTH) / TILE ) / 2
+    TILE_SIZE = ( (HEIGHT+WIDTH) / TILE ) / 2
 
     for(let i = 0; i < TILE; i++) {
         for(let j = 0; j < TILE;j++){
@@ -101,10 +110,13 @@ function atualizarTabuleiro() {
             const y = i*TILE_SIZE
 
             if( VERIFY_PARITY == 0 ) {
-                ctx.fillStyle = '#e4b69D';
+                ctx.fillStyle = '#e4b69D'
             } else {
-                ctx.fillStyle = '#aa653e';
+                ctx.fillStyle = '#aa653e'
             }
+
+            if(SELECTED_PIECE.x == j && SELECTED_PIECE.y == i) ctx.fillStyle = 'rgb(189, 109, 109)'
+
             ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
 
             if( VALUE != 0 ) {
@@ -115,6 +127,40 @@ function atualizarTabuleiro() {
         }
     }
 }
+
+document.addEventListener("click", event => {
+    const x = event.x - 2
+    const y = event.y - 6
+
+    const BOARD_X = Math.floor(x/TILE_SIZE) - 6
+    const BOARD_Y = Math.floor(y/TILE_SIZE)
+
+    let LOCAL_PIECE;
+    if(SELECTED_PIECE.x == -1) {
+        LOCAL_PIECE = PIECES[BOARD_Y][BOARD_X]
+    } else {
+        LOCAL_PIECE = PIECES[SELECTED_PIECE.y][SELECTED_PIECE.x]
+    }
+
+    if(SELECTED_PIECE.is) {
+        PIECES[SELECTED_PIECE.y][SELECTED_PIECE.x] = 0
+        PIECES[BOARD_Y][BOARD_X] = LOCAL_PIECE
+
+        SELECTED_PIECE.y = -1
+        SELECTED_PIECE.x = -1
+        SELECTED_PIECE.is = false
+    }
+
+    if(LOCAL_PIECE != 0) {
+        SELECTED_PIECE.y = BOARD_Y
+        SELECTED_PIECE.x = BOARD_X
+
+        SELECTED_PIECE.piece = LOCAL_PIECE
+        SELECTED_PIECE.is = true
+    }
+
+    atualizarTabuleiro()
+})
 
 window.addEventListener("load", atualizarTabuleiro);
 window.addEventListener("resize", atualizarTabuleiro)
